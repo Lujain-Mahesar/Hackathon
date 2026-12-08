@@ -11,6 +11,7 @@ from services.errors import NotFoundError
 
 INCOME_COLOR = "#3C7A5A"
 EXPENSE_COLOR = "#B4533A"
+MUTED_COLOR = "#6E766F"
 
 user = require_login()
 token = st.session_state["token"]
@@ -59,6 +60,14 @@ def color_amount_column(series):
         f"color: {INCOME_COLOR}; font-weight: 600"
         if str(value).startswith("+")
         else f"color: {EXPENSE_COLOR}; font-weight: 600"
+        for value in series
+    ]
+
+
+def color_description_column(series):
+    """Return muted CSS for empty description cells."""
+    return [
+        f"color: {MUTED_COLOR}" if str(value) == "-" else ""
         for value in series
     ]
 
@@ -176,13 +185,15 @@ else:
         rows.append(
             {
                 "Date": transaction["tx_date"],
-                "Description": transaction["description"] or "—",
+                "Description": transaction["description"] or "-",
                 "Category": transaction["category_name"],
                 "Amount": signed_money(transaction),
             }
         )
     frame = pd.DataFrame(rows)
-    styled = frame.style.apply(color_amount_column, subset=["Amount"])
+    styled = frame.style.apply(color_amount_column, subset=["Amount"]).apply(
+        color_description_column, subset=["Description"]
+    )
     st.dataframe(
         styled,
         hide_index=True,
@@ -195,79 +206,85 @@ else:
         },
     )
 
-    st.subheader("Edit or delete")
-    labels = {
-        transaction["id"]: (
-            f"{transaction['tx_date']} · {transaction['category_name']} · "
-            f"{signed_money(transaction)}"
-        )
-        for transaction in transactions
-    }
-    selected_id = st.selectbox(
-        "Choose a transaction",
-        list(labels.keys()),
-        format_func=lambda value: labels.get(value, "Unknown"),
-        key="edit_transaction_id",
-    )
-    chosen = transaction_service.get_transaction(token, selected_id)
-    edit_kind = chosen["kind"]
-    edit_categories = [
-        category for category in all_categories if category["kind"] == edit_kind
-    ]
-
-    with st.form("edit_transaction"):
-        edit_amount = st.number_input(
-            "Amount (Rs)",
-            min_value=0.0,
-            step=100.0,
-            value=chosen["amount_paisa"] / 100,
-            format="%.2f",
-        )
-        edit_category = st.selectbox(
-            "Category",
-            [category["id"] for category in edit_categories],
-            index=[category["id"] for category in edit_categories].index(
-                chosen["category_id"]
-            ),
-            format_func=lambda value: category_names.get(value, "Unknown"),
-        )
-        edit_date = st.date_input(
-            "Date", value=datetime.date.fromisoformat(chosen["tx_date"])
-        )
-        edit_description = st.text_input(
-            "Description", value=chosen["description"] or ""
-        )
-        saved = st.form_submit_button(
-            "Save changes", type="primary", use_container_width=True
-        )
-
-    if saved:
-        try:
-            transaction_service.edit_transaction(
-                token,
-                selected_id,
-                edit_category,
-                rupees_to_paisa(edit_amount),
-                edit_description,
-                edit_date.isoformat(),
-                edit_kind,
+    with st.expander("Edit or delete a transaction", expanded=False):
+        labels = {
+            transaction["id"]: (
+                f"{transaction['tx_date']} · {transaction['category_name']} · "
+                f"{signed_money(transaction)}"
             )
-            st.session_state["tx_flash"] = "Transaction updated."
-            st.rerun()
-        except (ValueError, NotFoundError) as error:
-            st.error(str(error))
+            for transaction in transactions
+        }
+        selected_id = st.selectbox(
+            "Choose a transaction",
+            list(labels.keys()),
+            format_func=lambda value: labels.get(value, "Unknown"),
+            key="edit_transaction_id",
+        )
+        chosen = transaction_service.get_transaction(token, selected_id)
+        edit_kind = chosen["kind"]
+        edit_categories = [
+            category for category in all_categories if category["kind"] == edit_kind
+        ]
 
-    confirm_delete = st.checkbox(
-        "I understand deleting this transaction cannot be undone.",
-        key=f"confirm_delete_{selected_id}",
-    )
-    if st.button("Delete transaction", type="secondary", use_container_width=True):
-        if not confirm_delete:
-            st.error("Tick the confirmation box before deleting.")
-        else:
+        with st.form("edit_transaction"):
+            fields_row = st.columns([1, 1, 1], vertical_alignment="bottom")
+            edit_amount = fields_row[0].number_input(
+                "Amount (Rs)",
+                min_value=0.0,
+                step=100.0,
+                value=chosen["amount_paisa"] / 100,
+                format="%.2f",
+            )
+            edit_category = fields_row[1].selectbox(
+                "Category",
+                [category["id"] for category in edit_categories],
+                index=[category["id"] for category in edit_categories].index(
+                    chosen["category_id"]
+                ),
+                format_func=lambda value: category_names.get(value, "Unknown"),
+            )
+            edit_date = fields_row[2].date_input(
+                "Date", value=datetime.date.fromisoformat(chosen["tx_date"])
+            )
+            edit_description = st.text_input(
+                "Description", value=chosen["description"] or ""
+            )
+
+            actions_row = st.columns([1.2, 1.2, 3], vertical_alignment="center")
+            saved = actions_row[0].form_submit_button(
+                "Save changes", type="primary", width=180
+            )
+            deleted = actions_row[1].form_submit_button(
+                "Delete", type="secondary", width=180
+            )
+            confirm_delete = actions_row[2].checkbox(
+                "I understand deleting this transaction cannot be undone.",
+                key=f"confirm_delete_{selected_id}",
+            )
+
+        if saved:
             try:
-                transaction_service.delete_transaction(token, selected_id)
-                st.session_state["tx_flash"] = "Transaction deleted."
+                transaction_service.edit_transaction(
+                    token,
+                    selected_id,
+                    edit_category,
+                    rupees_to_paisa(edit_amount),
+                    edit_description,
+                    edit_date.isoformat(),
+                    edit_kind,
+                )
+                st.session_state["tx_flash"] = "Transaction updated."
                 st.rerun()
             except (ValueError, NotFoundError) as error:
                 st.error(str(error))
+
+        if deleted:
+            if not confirm_delete:
+                st.error("Tick the confirmation box before deleting.")
+            else:
+                try:
+                    transaction_service.delete_transaction(token, selected_id)
+                    st.session_state["tx_flash"] = "Transaction deleted."
+                    st.rerun()
+                except (ValueError, NotFoundError) as error:
+                    st.error(str(error))

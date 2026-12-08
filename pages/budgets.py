@@ -14,6 +14,20 @@ WARNING_COLOR = "#C79A3B"
 OVER_COLOR = "#B4533A"
 STATUS_COLORS = {"ok": OK_COLOR, "warning": WARNING_COLOR, "over": OVER_COLOR}
 STATUS_LABELS = {"ok": "On track", "warning": "Warning", "over": "Over budget"}
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 
 user = require_login()
 token = st.session_state["token"]
@@ -66,34 +80,35 @@ def show_budget_row(budget):
             f'{format_money(budget["spent_paisa"] - budget["limit_paisa"])}</div>'
         )
 
-    row = st.columns([2.4, 3.8, 1.6, 1.0], vertical_alignment="center")
-    row[0].markdown(f"**{html.escape(budget['category_name'])}**")
-    row[1].markdown(
-        '<div class="budget-bar">'
-        f'<div class="budget-fill" style="width:{percent}%;background:{color};"></div>'
-        "</div>"
-        f'<div class="budget-caption">{format_money(budget["spent_paisa"])} '
-        f'of {format_money(budget["limit_paisa"])}</div>',
-        unsafe_allow_html=True,
-    )
-    row[2].markdown(
-        f'<div class="budget-status" style="color:{color}">'
-        f'{STATUS_LABELS[budget["status"]]}</div>{over_text}',
-        unsafe_allow_html=True,
-    )
-    with row[3]:
-        if st.button(
-            "Delete",
-            key=f"delete_budget_{budget['id']}",
-            type="secondary",
-            use_container_width=True,
-        ):
-            try:
-                budget_service.delete_budget(token, budget["id"])
-                st.session_state["budget_flash"] = "Budget deleted."
-                st.rerun()
-            except (ValueError, NotFoundError) as error:
-                st.error(str(error))
+    with st.container(key=f"budget_row_{budget['id']}"):
+        row = st.columns([2, 5, 1.5, 1.2], vertical_alignment="center")
+        row[0].markdown(f"**{html.escape(budget['category_name'])}**")
+        row[1].markdown(
+            '<div class="budget-bar">'
+            f'<div class="budget-fill" style="width:{percent}%;background:{color};"></div>'
+            "</div>"
+            f'<div class="budget-caption">{format_money(budget["spent_paisa"])} '
+            f'of {format_money(budget["limit_paisa"])}</div>',
+            unsafe_allow_html=True,
+        )
+        row[2].markdown(
+            f'<div class="budget-status" style="color:{color}">'
+            f'{STATUS_LABELS[budget["status"]]}</div>{over_text}',
+            unsafe_allow_html=True,
+        )
+        with row[3]:
+            if st.button(
+                "Delete",
+                key=f"delete_budget_{budget['id']}",
+                type="secondary",
+                width=80,
+            ):
+                try:
+                    budget_service.delete_budget(token, budget["id"])
+                    st.session_state["budget_flash"] = "Budget deleted."
+                    st.rerun()
+                except (ValueError, NotFoundError) as error:
+                    st.error(str(error))
 
 
 flash = st.session_state.pop("budget_flash", None)
@@ -103,8 +118,14 @@ if flash:
 st.title("Budgets")
 st.caption("Set a monthly limit for each expense category and watch your pace.")
 
-month_date = st.date_input("Month", value=datetime.date.today())
-month = month_date.strftime("%Y-%m")
+today = datetime.date.today()
+years = list(range(today.year - 5, today.year + 2))
+month_row = st.columns([1, 1], vertical_alignment="bottom")
+month_name = month_row[0].selectbox("Month", MONTHS, index=today.month - 1)
+year = month_row[1].selectbox(
+    "Year", years, index=years.index(today.year)
+)
+month = f"{year}-{MONTHS.index(month_name) + 1:02d}"
 
 budgets = budget_service.get_budget_status(token, month)
 alerts = [

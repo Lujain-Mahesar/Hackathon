@@ -225,6 +225,19 @@ input::-ms-clear {
   display: none !important;
 }
 
+/* ---------- Transaction form alignment ---------- */
+
+[data-testid="stRadio"] [data-testid="stWidgetLabel"] {
+  margin-bottom: var(--space-1);
+}
+
+[data-testid="stRadio"] div[role="radiogroup"] {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 /* ---------- Tabs ---------- */
 
 button[data-baseweb="tab"] {
@@ -325,6 +338,24 @@ a {
   font-family: "DM Sans", sans-serif;
   font-size: 12px;
   margin-top: var(--space-1);
+}
+
+[class*="st-key-budget_row_"] {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) 0;
+}
+
+[class*="st-key-delete_budget_"] {
+  display: flex;
+  justify-content: flex-end;
+}
+
+[class*="st-key-delete_budget_"] button {
+  width: 80px !important;
+  min-width: 80px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
 }
 
 /* ---------- Sidebar ---------- */
