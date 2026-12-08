@@ -45,7 +45,7 @@ def test_savings_rate_zero_income_normal_and_negative():
 
 
 def test_percent_change_previous_zero_increase_and_decrease():
-    assert analytics_service.percent_change(50000, 0) == 100.0
+    assert analytics_service.percent_change(50000, 0) is None
     assert analytics_service.percent_change(0, 0) == 0.0
     assert analytics_service.percent_change(150, 100) == 50.0
     assert analytics_service.percent_change(80, 100) == -20.0

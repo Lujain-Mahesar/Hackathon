@@ -469,6 +469,78 @@ a {
   white-space: nowrap;
 }
 
+.dash-recent-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.dash-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dash-recent-row:last-child {
+  border-bottom: none;
+}
+
+.dash-recent-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-recent-desc {
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-recent-meta {
+  color: var(--muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-recent-amount {
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dash-recent-income {
+  color: var(--income);
+}
+
+.dash-recent-expense {
+  color: var(--expense);
+}
+
+.dash-recent-empty {
+  color: var(--muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  padding: 12px;
+}
+
+[class*="st-key-dashboard_download"] button {
+  height: 52px !important;
+  min-height: 52px !important;
+}
+
 @media (max-width: 900px) {
   .dash-summary {
     flex-direction: column;

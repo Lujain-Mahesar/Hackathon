@@ -74,9 +74,9 @@ def savings_rate(income_paisa, expense_paisa):
 
 
 def percent_change(current, previous):
-    """Return percent change, using 100% when the previous value is zero."""
+    """Return percent change, or None when only the previous value is zero."""
     if previous == 0:
-        return 0.0 if current == 0 else 100.0
+        return 0.0 if current == 0 else None
     return round((current - previous) / previous * 100, 1)
 
 

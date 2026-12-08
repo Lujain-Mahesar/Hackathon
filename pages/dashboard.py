@@ -10,6 +10,7 @@ import streamlit as st
 
 from pages._auth_guard import require_login
 from services import analytics_service, budget_service
+from ui.components import recent_transactions_html
 
 INK = "#1F2A24"
 MUTED = "#6E766F"
@@ -78,6 +79,10 @@ def signed_money(transaction):
 
 def format_change(value):
     """Format a percent change for the muted 'vs last month' line."""
+    if value is None:
+        return "new this month"
+    if value == 0:
+        return "no change"
     sign = "+" if value > 0 else ""
     return f"vs last month {sign}{value:.1f}%"
 
@@ -108,7 +113,8 @@ def style_chart(chart):
 
 
 def category_chart(rows):
-    """Build a sorted horizontal bar chart of spending by category."""
+    """Build a sorted horizontal bar chart of the top six categories."""
+    top_rows = rows[:6]
     data = pd.DataFrame(
         [
             {
@@ -116,13 +122,13 @@ def category_chart(rows):
                 "spent": row["total_paisa"] / 100,
                 "label": f"Rs {row['total_paisa'] / 100:,.0f}",
             }
-            for row in rows
+            for row in top_rows
         ]
     )
     highest = max(data["spent"]) if not data.empty else 1
     bars = (
         alt.Chart(data)
-        .mark_bar(color=EXPENSE, cornerRadiusEnd=5)
+        .mark_bar(size=28, color=EXPENSE, cornerRadiusEnd=5)
         .encode(
             x=alt.X(
                 "spent:Q",
@@ -163,7 +169,8 @@ def category_chart(rows):
             text="label:N",
         )
     )
-    return style_chart((bars + labels).properties(height=170))
+    chart_height = max(160, 40 * len(top_rows) + 40)
+    return style_chart((bars + labels).properties(height=chart_height))
 
 
 def trend_chart(rows):
@@ -279,46 +286,43 @@ def summary_html(summary):
 
 today = datetime.date.today()
 years = list(range(today.year - 5, today.year + 2))
-header_left, header_right = st.columns([1.6, 2.4], vertical_alignment="bottom")
-with header_left:
-    st.title("Dashboard")
-    month_row = st.columns([1, 1], vertical_alignment="bottom")
-    month_name = month_row[0].selectbox("Month", MONTHS, index=today.month - 1)
-    year = month_row[1].selectbox("Year", years, index=years.index(today.year))
-
+st.title("Dashboard")
+controls = st.columns(
+    [0.9, 0.8, 1.2, 1.2, 1.2], vertical_alignment="bottom"
+)
+month_name = controls[0].selectbox("Month", MONTHS, index=today.month - 1)
+year = controls[1].selectbox("Year", years, index=years.index(today.year))
 month_number = MONTHS.index(month_name) + 1
 month = f"{year}-{month_number:02d}"
 last_day = calendar.monthrange(year, month_number)[1]
-
-with header_right:
-    export_row = st.columns([1, 1, 1.1], vertical_alignment="bottom")
-    csv_from = export_row[0].date_input(
-        "CSV from",
-        value=datetime.date(year, month_number, 1),
-        key=f"csv_from_{month}",
+csv_from = controls[2].date_input(
+    "CSV from",
+    value=datetime.date(year, month_number, 1),
+    key=f"csv_from_{month}",
+)
+csv_to = controls[3].date_input(
+    "CSV to",
+    value=datetime.date(year, month_number, last_day),
+    key=f"csv_to_{month}",
+)
+try:
+    csv_text = analytics_service.export_csv(
+        token, csv_from.isoformat(), csv_to.isoformat()
     )
-    csv_to = export_row[1].date_input(
-        "CSV to",
-        value=datetime.date(year, month_number, last_day),
-        key=f"csv_to_{month}",
+    csv_error = None
+except ValueError as error:
+    csv_text = ""
+    csv_error = str(error)
+with controls[4]:
+    st.download_button(
+        "Download CSV",
+        data=csv_text,
+        file_name=f"hisaab_{csv_from.isoformat()}_{csv_to.isoformat()}.csv",
+        mime="text/csv",
+        width="stretch",
+        key="dashboard_download",
+        disabled=csv_error is not None,
     )
-    try:
-        csv_text = analytics_service.export_csv(
-            token, csv_from.isoformat(), csv_to.isoformat()
-        )
-        csv_error = None
-    except ValueError as error:
-        csv_text = ""
-        csv_error = str(error)
-    with export_row[2]:
-        st.download_button(
-            "Download CSV",
-            data=csv_text,
-            file_name=f"hisaab_{csv_from.isoformat()}_{csv_to.isoformat()}.csv",
-            mime="text/csv",
-            width="stretch",
-            disabled=csv_error is not None,
-        )
 if csv_error:
     st.error(csv_error)
 
@@ -385,39 +389,16 @@ with lower_right:
         '<div class="dash-section-title">Recent transactions</div>',
         unsafe_allow_html=True,
     )
-    if recent:
-        recent_rows = [
-            {
-                "Date": transaction["tx_date"],
-                "Description": transaction["description"] or "-",
-                "Category": transaction["category_name"],
-                "Amount": signed_money(transaction),
-            }
-            for transaction in recent
-        ]
-        frame = pd.DataFrame(recent_rows)
-        styled = frame.style.apply(
-            lambda series: [
-                f"color: {INCOME}; font-weight: 600"
-                if str(value).startswith("+")
-                else f"color: {EXPENSE}; font-weight: 600"
-                for value in series
-            ],
-            subset=["Amount"],
-        )
-        st.dataframe(
-            styled,
-            hide_index=True,
-            width="stretch",
-            height=170,
-            column_config={
-                "Date": st.column_config.TextColumn("Date"),
-                "Description": st.column_config.TextColumn(
-                    "Description", width="large"
-                ),
-                "Category": st.column_config.TextColumn("Category"),
-                "Amount": st.column_config.TextColumn("Amount"),
-            },
-        )
-    else:
-        st.caption("No recent transactions.")
+    recent_rows = [
+        {
+            "description": transaction["description"]
+            or transaction["category_name"],
+            "meta": f"{transaction['category_name']}, {transaction['tx_date']}",
+            "amount": signed_money(transaction),
+            "kind": transaction["kind"],
+        }
+        for transaction in recent[:5]
+    ]
+    st.markdown(
+        recent_transactions_html(recent_rows), unsafe_allow_html=True
+    )
