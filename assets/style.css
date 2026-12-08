@@ -162,25 +162,52 @@ footer,
 
 /* ---------- Inputs ---------- */
 
-[data-testid="stTextInput"] label p {
+[data-testid="stTextInput"] label p,
+[data-testid="stNumberInput"] label p,
+[data-testid="stDateInput"] label p,
+[data-testid="stSelectbox"] label p,
+[data-testid="stRadio"] label p {
   color: var(--ink);
   font-family: "DM Sans", sans-serif;
   font-weight: 500;
 }
 
-[data-testid="stTextInput"] div[data-baseweb="input"] {
+[data-testid="stTextInput"] div[data-baseweb="input"],
+[data-testid="stNumberInput"] div[data-baseweb="input"],
+[data-testid="stDateInput"] div[data-baseweb="input"] {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   height: 52px;
+  box-sizing: border-box;
 }
 
-[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
+[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within,
+[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
+[data-testid="stDateInput"] div[data-baseweb="input"]:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-[data-testid="stTextInput"] input {
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  height: 52px;
+  min-height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stDateInput"] input {
   background-color: transparent;
   border: none;
   color: var(--ink);
@@ -225,26 +252,43 @@ a {
 }
 
 [data-testid="stAlert"] {
-  background-color: var(--surface);
+  background-color: var(--surface) !important;
   border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
   border-radius: var(--radius);
+  padding: 16px;
   color: var(--ink);
 }
 
-[data-testid="stAlertContentError"] {
-  color: var(--expense);
+[data-testid="stAlert"] [data-testid="stAlertContainer"] {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
 }
 
-[data-testid="stAlertContentSuccess"] {
-  color: var(--income);
+[data-testid="stAlert"] * {
+  color: var(--ink) !important;
 }
 
-[data-testid="stAlertContentWarning"] {
-  color: var(--warning);
+[data-testid="stAlert"] svg {
+  color: var(--ink) !important;
+  fill: var(--ink) !important;
 }
 
-[data-testid="stAlertContentInfo"] {
-  color: var(--muted);
+[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {
+  border-left-color: var(--accent);
+}
+
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+  border-left-color: var(--income);
+}
+
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {
+  border-left-color: var(--warning);
+}
+
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {
+  border-left-color: var(--expense);
 }
 
 /* ---------- Sidebar ---------- */
@@ -308,13 +352,29 @@ a {
 /* ---------- Login split screen ---------- */
 
 [data-testid="stMainBlockContainer"] {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0;
+  padding-top: 48px;
+  padding-bottom: 32px;
   max-width: 100% !important;
   width: 100%;
+}
+
+[data-testid="stMainBlockContainer"] h1 {
+  margin-bottom: 8px !important;
+}
+
+[data-testid="stHeader"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-testid="stExpandSidebarButton"] {
+  position: fixed !important;
+  top: 12px !important;
+  left: 12px !important;
+  z-index: 1000000 !important;
 }
 
 [data-testid="stForm"] {
@@ -332,6 +392,13 @@ body:has(.hisaab-left) [data-testid="stMainBlockContainer"] {
 body:has(.hisaab-left) [data-testid="stMain"] {
   margin-top: 0 !important;
   padding-top: 0 !important;
+}
+
+body:has(.hisaab-left) [data-testid="stMainBlockContainer"] {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 body:has(.hisaab-left) [data-testid="stHeader"] {
@@ -456,7 +523,7 @@ body:has(.hisaab-left) [data-testid="stHeader"] {
     display: block;
   }
 
-  [data-testid="stMainBlockContainer"] {
+  body:has(.hisaab-left) [data-testid="stMainBlockContainer"] {
     padding: 0;
   }
 }

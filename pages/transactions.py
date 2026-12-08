@@ -80,30 +80,34 @@ category_names = {category["id"]: category["name"] for category in all_categorie
 
 st.subheader("Add transaction")
 with st.form("add_transaction"):
-    kind_label = st.radio("Type", ["Expense", "Income"], horizontal=True)
+    first_row = st.columns([2.2, 1.4, 1.6, 1.6], vertical_alignment="bottom")
+    kind_label = first_row[0].radio("Type", ["Expense", "Income"], horizontal=True)
     kind = kind_from_label(kind_label)
     kind_categories = [
         category for category in all_categories if category["kind"] == kind
     ]
 
-    first_row = st.columns([2, 2, 2], vertical_alignment="center")
-    amount = first_row[0].number_input(
+    amount = first_row[1].number_input(
         "Amount (Rs)", min_value=0.0, step=100.0, format="%.2f"
     )
     if kind_categories:
-        category_id = first_row[1].selectbox(
+        category_id = first_row[2].selectbox(
             "Category",
             [category["id"] for category in kind_categories],
             format_func=lambda value: category_names.get(value, "Unknown"),
         )
     else:
         category_id = None
-        first_row[1].info(f"No {kind} categories yet.")
-    tx_date = first_row[2].date_input("Date", value=datetime.date.today())
-    description = st.text_input("Description", placeholder="Groceries at Imtiaz")
-    submitted = st.form_submit_button(
-        "Add transaction", type="primary", use_container_width=True
-    )
+        first_row[2].info(f"No {kind} categories yet.")
+    tx_date = first_row[3].date_input("Date", value=datetime.date.today())
+
+    second_row = st.columns([5, 1], vertical_alignment="bottom")
+    with second_row[0]:
+        description = st.text_input("Description", placeholder="Groceries at Imtiaz")
+    with second_row[1]:
+        submitted = st.form_submit_button(
+            "Add", type="primary", use_container_width=True
+        )
 
 if submitted:
     if category_id is None:
@@ -123,22 +127,22 @@ if submitted:
         except (ValueError, NotFoundError) as error:
             st.error(str(error))
 
-st.subheader("Filter")
-filter_row = st.columns(5, vertical_alignment="center")
-date_from = filter_row[0].date_input("From", value=None, key="filter_from")
-date_to = filter_row[1].date_input("To", value=None, key="filter_to")
-category_filter = filter_row[2].selectbox(
-    "Category",
-    [None] + [category["id"] for category in all_categories],
-    format_func=lambda value: "All categories"
-    if value is None
-    else category_names.get(value, "Unknown"),
-    key="filter_category",
-)
-kind_filter_label = filter_row[3].selectbox(
-    "Type", ["All", "Income", "Expense"], key="filter_kind"
-)
-search_text = filter_row[4].text_input("Search description", key="filter_search")
+with st.expander("Filters", expanded=True):
+    filter_row = st.columns(5, vertical_alignment="bottom")
+    date_from = filter_row[0].date_input("From", value=None, key="filter_from")
+    date_to = filter_row[1].date_input("To", value=None, key="filter_to")
+    category_filter = filter_row[2].selectbox(
+        "Category",
+        [None] + [category["id"] for category in all_categories],
+        format_func=lambda value: "All categories"
+        if value is None
+        else category_names.get(value, "Unknown"),
+        key="filter_category",
+    )
+    kind_filter_label = filter_row[3].selectbox(
+        "Type", ["All", "Income", "Expense"], key="filter_kind"
+    )
+    search_text = filter_row[4].text_input("Search description", key="filter_search")
 
 kind_filter = None if kind_filter_label == "All" else kind_from_label(kind_filter_label)
 filters_active = any(
