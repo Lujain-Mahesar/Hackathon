@@ -23,6 +23,10 @@ HIDE_SIDEBAR_CSS = """
 """
 
 dashboard_page = st.Page("pages/dashboard.py", title="Dashboard")
+transactions_page = st.Page("pages/transactions.py", title="Transactions")
+categories_page = st.Page("pages/categories.py", title="Categories")
+app_pages = [dashboard_page, transactions_page, categories_page]
+app_labels = ["Dashboard", "Transactions", "Categories"]
 
 
 def current_user():
@@ -46,10 +50,11 @@ if user is None:
     st.navigation([st.Page("pages/login.py", title="Sign in")], position="hidden").run()
 else:
     st.session_state["user"] = user
-    nav = st.navigation([dashboard_page], position="hidden")
+    nav = st.navigation(app_pages, position="hidden")
     with st.sidebar:
         st.markdown('<div class="sidebar-wordmark">Hisaab</div>', unsafe_allow_html=True)
-        st.page_link(dashboard_page, label="Dashboard", use_container_width=True)
+        for page, label in zip(app_pages, app_labels):
+            st.page_link(page, label=label, use_container_width=True)
         with st.container(key="sidebar_bottom"):
             safe_name = html.escape(user["username"])
             st.markdown(

@@ -6,6 +6,7 @@ from core.config import get_db_path
 from core.security import create_token, decode_token, hash_password, verify_password
 from repositories.database import get_connection
 from repositories import user_repo
+from services import category_service
 
 
 def register(username, password):
@@ -21,6 +22,7 @@ def register(username, password):
         if user_repo.get_user_by_username(connection, username):
             raise ValueError("That username is already taken.")
         user_id = user_repo.create_user(connection, username, hash_password(password))
+        category_service.create_default_categories(connection, user_id)
         connection.commit()
         return user_id
     except sqlite3.IntegrityError as error:

@@ -56,5 +56,13 @@ the demo database is never touched.
 | Register, login and protected access | `services/auth_service.py` | `tests/test_auth_flow.py::test_register_login_and_access_protected_function` |
 | Duplicate username rejected | `services/auth_service.py` (`register`) | `tests/test_auth_flow.py::test_duplicate_username_is_rejected` |
 | Short password rejected | `services/auth_service.py` (`register`) | `tests/test_auth_flow.py::test_short_password_is_rejected` |
-| All SQL in repositories | `repositories/database.py`, `repositories/user_repo.py` | `tests/test_auth_flow.py` |
+| All SQL in repositories | `repositories/database.py`, `repositories/user_repo.py`, `repositories/category_repo.py`, `repositories/transaction_repo.py` | `tests/test_categories.py`, `tests/test_transactions.py` |
 | Separate temporary test database | `tests/conftest.py` (`temp_database`) | All tests |
+| Default categories on registration | `services/auth_service.py` (`register`), `services/category_service.py` | `tests/test_categories.py::test_default_categories_are_created_on_registration` |
+| Duplicate or empty category rejected | `services/category_service.py` | `tests/test_categories.py::test_duplicate_category_name_is_rejected`, `test_empty_category_name_is_rejected` |
+| Cannot delete a category in use | `services/category_service.py` (`delete_category`) | `tests/test_categories.py::test_deleting_category_in_use_is_blocked` |
+| Amount must be positive integer paisa | `services/transaction_service.py` (`_valid_amount`) | `tests/test_transactions.py::test_zero_amount_is_rejected`, `test_negative_amount_is_rejected` |
+| Date valid and not in the future | `services/transaction_service.py` (`_valid_date`) | `tests/test_transactions.py::test_future_date_is_rejected`, `test_invalid_date_is_rejected` |
+| Category must belong to user and match kind | `services/transaction_service.py` (`_owned_category`) | `tests/test_transactions.py::test_wrong_category_kind_is_rejected` |
+| Transaction filters and newest-first order | `services/transaction_service.py`, `repositories/transaction_repo.py` | `tests/test_transactions.py::test_filters_by_kind_category_text_and_date` |
+| Users cannot touch other users' data | `repositories/category_repo.py`, `repositories/transaction_repo.py` (every query filters `user_id`) | `tests/test_isolation.py` |
