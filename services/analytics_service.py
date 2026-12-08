@@ -6,15 +6,15 @@ import datetime
 import io
 
 from core.config import get_db_path
-from core.security import decode_token
 from repositories import analytics_repo, transaction_repo
 from repositories.database import get_connection
 from services import budget_service
+from services.identity import current_user_id
 
 
 def _user_id(token):
-    """Return the user id from a valid token."""
-    return int(decode_token(token)["sub"])
+    """Return the user id from a valid token for an existing account."""
+    return current_user_id(token)
 
 
 def _valid_month(month):
