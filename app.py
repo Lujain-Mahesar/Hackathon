@@ -24,9 +24,10 @@ HIDE_SIDEBAR_CSS = """
 
 dashboard_page = st.Page("pages/dashboard.py", title="Dashboard")
 transactions_page = st.Page("pages/transactions.py", title="Transactions")
+budgets_page = st.Page("pages/budgets.py", title="Budgets")
 categories_page = st.Page("pages/categories.py", title="Categories")
-app_pages = [dashboard_page, transactions_page, categories_page]
-app_labels = ["Dashboard", "Transactions", "Categories"]
+app_pages = [dashboard_page, transactions_page, budgets_page, categories_page]
+app_labels = ["Dashboard", "Transactions", "Budgets", "Categories"]
 
 
 def current_user():

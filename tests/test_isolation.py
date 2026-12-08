@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from services import category_service, transaction_service
+from services import budget_service, category_service, transaction_service
 from services.errors import NotFoundError
 
 
@@ -94,3 +94,24 @@ def test_user_b_cannot_use_user_a_category(user_token, other_token):
         transaction_service.add_transaction(
             other_token, private_category, 10000, "Nope", today(), "expense"
         )
+
+
+def test_user_b_cannot_list_or_delete_user_a_budget(user_token, other_token):
+    month = datetime.date.today().strftime("%Y-%m")
+    food = find_category(user_token, "Food")
+    private_budget = budget_service.set_budget(
+        user_token, food["id"], month, 500000
+    )
+    assert budget_service.get_budget_status(other_token, month) == []
+    with pytest.raises(NotFoundError):
+        budget_service.delete_budget(other_token, private_budget)
+    assert len(budget_service.get_budget_status(user_token, month)) == 1
+
+
+def test_user_b_cannot_use_user_a_category_for_budget(user_token, other_token):
+    month = datetime.date.today().strftime("%Y-%m")
+    private_category = category_service.create_category(
+        user_token, "Private Budget", "expense"
+    )
+    with pytest.raises(NotFoundError):
+        budget_service.set_budget(other_token, private_category, month, 500000)

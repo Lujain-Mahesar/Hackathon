@@ -1,7 +1,7 @@
 # Hisaab
 
-Hisaab is a Smart Personal Finance and Expense Management System. This version
-contains the project skeleton and the authentication system only.
+Hisaab is a Smart Personal Finance and Expense Management System. It supports
+sign-in, categories, transactions, monthly budgets and overspending warnings.
 
 ## Run the app
 
@@ -56,7 +56,7 @@ the demo database is never touched.
 | Register, login and protected access | `services/auth_service.py` | `tests/test_auth_flow.py::test_register_login_and_access_protected_function` |
 | Duplicate username rejected | `services/auth_service.py` (`register`) | `tests/test_auth_flow.py::test_duplicate_username_is_rejected` |
 | Short password rejected | `services/auth_service.py` (`register`) | `tests/test_auth_flow.py::test_short_password_is_rejected` |
-| All SQL in repositories | `repositories/database.py`, `repositories/user_repo.py`, `repositories/category_repo.py`, `repositories/transaction_repo.py` | `tests/test_categories.py`, `tests/test_transactions.py` |
+| All SQL in repositories | `repositories/database.py`, `repositories/user_repo.py`, `repositories/category_repo.py`, `repositories/transaction_repo.py`, `repositories/budget_repo.py` | `tests/test_categories.py`, `tests/test_transactions.py`, `tests/test_budgets.py` |
 | Separate temporary test database | `tests/conftest.py` (`temp_database`) | All tests |
 | Default categories on registration | `services/auth_service.py` (`register`), `services/category_service.py` | `tests/test_categories.py::test_default_categories_are_created_on_registration` |
 | Duplicate or empty category rejected | `services/category_service.py` | `tests/test_categories.py::test_duplicate_category_name_is_rejected`, `test_empty_category_name_is_rejected` |
@@ -65,4 +65,8 @@ the demo database is never touched.
 | Date valid and not in the future | `services/transaction_service.py` (`_valid_date`) | `tests/test_transactions.py::test_future_date_is_rejected`, `test_invalid_date_is_rejected` |
 | Category must belong to user and match kind | `services/transaction_service.py` (`_owned_category`) | `tests/test_transactions.py::test_wrong_category_kind_is_rejected` |
 | Transaction filters and newest-first order | `services/transaction_service.py`, `repositories/transaction_repo.py` | `tests/test_transactions.py::test_filters_by_kind_category_text_and_date` |
-| Users cannot touch other users' data | `repositories/category_repo.py`, `repositories/transaction_repo.py` (every query filters `user_id`) | `tests/test_isolation.py` |
+| Monthly budget per expense category | `services/budget_service.py` (`set_budget`), `repositories/budget_repo.py` | `tests/test_budgets.py::test_set_budget_creates_then_updates` |
+| Budget spending uses only the selected month | `services/budget_service.py` (`get_budget_status`), `repositories/budget_repo.py` (`spent_by_category`) | `tests/test_budgets.py::test_budget_uses_only_selected_month_expenses` |
+| Status thresholds at 79%, 80%, 100% and 101% | `services/budget_service.py` (`calculate_status`) | `tests/test_budgets.py::test_calculate_status_boundaries` |
+| Overspending warnings on the Budgets page | `pages/budgets.py`, `assets/style.css` | Manual check with `streamlit run app.py` |
+| Users cannot touch other users' data | `repositories/category_repo.py`, `repositories/transaction_repo.py`, `repositories/budget_repo.py` (every query filters `user_id`) | `tests/test_isolation.py` |

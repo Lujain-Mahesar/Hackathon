@@ -54,6 +54,21 @@ def init_db(db_path):
             )
             """
         )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS budgets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                category_id INTEGER NOT NULL,
+                month TEXT NOT NULL,
+                limit_paisa INTEGER NOT NULL CHECK (limit_paisa > 0),
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (user_id, category_id, month),
+                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+                FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
+            )
+            """
+        )
         connection.commit()
     finally:
         connection.close()
