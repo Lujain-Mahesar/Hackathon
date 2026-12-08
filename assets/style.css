@@ -358,6 +358,143 @@ a {
   padding: 0 !important;
 }
 
+/* ---------- Dashboard ---------- */
+
+.dash-summary {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) 0 var(--space-3);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.dash-net {
+  flex: 1.9;
+  padding-right: var(--space-6);
+}
+
+.dash-stat {
+  flex: 1;
+  border-left: 1px solid var(--border);
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dash-label {
+  color: var(--muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: var(--space-1);
+  white-space: nowrap;
+}
+
+.dash-net-value {
+  font-family: "Fraunces", serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.dash-stat-value {
+  font-family: "Fraunces", serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.dash-change {
+  color: var(--muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  margin-top: var(--space-1);
+  white-space: nowrap;
+}
+
+.dash-section-title {
+  color: var(--ink);
+  font-family: "Fraunces", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--space-1);
+}
+
+.dash-budget-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 1.1fr) 2fr 44px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dash-budget-row:last-child {
+  border-bottom: none;
+}
+
+.dash-budget-name {
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-budget-bar {
+  height: 6px;
+  background-color: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dash-budget-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.dash-budget-pct {
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .dash-summary {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .dash-net {
+    padding-right: 0;
+  }
+
+  .dash-stat {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: var(--space-3);
+  }
+
+  .dash-net-value {
+    font-size: 44px;
+  }
+
+  .dash-change {
+    white-space: normal;
+  }
+}
+
 /* ---------- Sidebar ---------- */
 
 [data-testid="stSidebar"] {
