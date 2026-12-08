@@ -27,6 +27,10 @@ def test_seed_creates_two_users_with_repeatable_financial_data():
         bilal_transactions = transaction_repo.list_transactions(
             connection, bilal["id"]
         )
+        budget_months = connection.execute(
+            "SELECT DISTINCT month FROM budgets WHERE user_id = ?",
+            (ayesha["id"],),
+        ).fetchall()
     finally:
         connection.close()
 
@@ -43,6 +47,7 @@ def test_seed_creates_two_users_with_repeatable_financial_data():
     ayesha_ids = {row["id"] for row in ayesha_transactions}
     bilal_ids = {row["id"] for row in bilal_transactions}
     assert ayesha_ids.isdisjoint(bilal_ids)
+    assert len({row["month"] for row in budget_months}) >= 6
 
     month = datetime.date.today().strftime("%Y-%m")
     statuses = {

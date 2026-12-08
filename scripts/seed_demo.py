@@ -152,8 +152,22 @@ def _category_map(connection, user_id):
     return {row["name"]: row for row in rows}
 
 
+def _add_budgets(connection, user_id, categories, today, count, limits):
+    """Create the same budgets for several recent months."""
+    for months_ago in range(count):
+        month = _month_key(today, months_ago)
+        for name, limit_rupees in limits.items():
+            budget_repo.create_budget(
+                connection,
+                user_id,
+                categories[name]["id"],
+                month,
+                limit_rupees * 100,
+            )
+
+
 def _seed_ayesha(connection, user_id, today, rng):
-    """Create six months of Ayesha's transactions and current budgets."""
+    """Create six months of Ayesha's transactions and budgets."""
     categories = _category_map(connection, user_id)
     created = []
     factors = {0: 1.0, 1: 1.12, 2: 0.9, 3: 1.18, 4: 0.95, 5: 1.05}
@@ -293,18 +307,18 @@ def _seed_ayesha(connection, user_id, today, rng):
             created,
         )
 
-    month = _month_key(today, 0)
-    budget_repo.create_budget(
-        connection, user_id, categories["Food"]["id"], month, 30000 * 100
-    )
-    budget_repo.create_budget(
-        connection, user_id, categories["Transport"]["id"], month, 8000 * 100
-    )
-    budget_repo.create_budget(
-        connection, user_id, categories["Shopping"]["id"], month, 10000 * 100
-    )
-    budget_repo.create_budget(
-        connection, user_id, categories["Utilities"]["id"], month, 9000 * 100
+    _add_budgets(
+        connection,
+        user_id,
+        categories,
+        today,
+        6,
+        {
+            "Food": 30000,
+            "Transport": 8000,
+            "Shopping": 10000,
+            "Utilities": 9000,
+        },
     )
     return len(created)
 
@@ -391,12 +405,13 @@ def _seed_bilal(connection, user_id, today, rng):
             created,
         )
 
-    month = _month_key(today, 0)
-    budget_repo.create_budget(
-        connection, user_id, categories["Food"]["id"], month, 12000 * 100
-    )
-    budget_repo.create_budget(
-        connection, user_id, categories["Transport"]["id"], month, 4000 * 100
+    _add_budgets(
+        connection,
+        user_id,
+        categories,
+        today,
+        3,
+        {"Food": 12000, "Transport": 4000},
     )
     return len(created)
 
