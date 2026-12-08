@@ -70,11 +70,6 @@ st.markdown(LEFT_PANEL_HTML, unsafe_allow_html=True)
 with st.container(key="login_wrap"):
     st.markdown('<div class="login-mobile-wordmark">Hisaab</div>', unsafe_allow_html=True)
     with st.container(key="login_card"):
-        st.markdown('<div class="login-card-title">Welcome to Hisaab</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="login-card-subtitle">A private ledger for your everyday money.</div>',
-            unsafe_allow_html=True,
-        )
         sign_in_tab, create_tab = st.tabs(["Sign in", "Create account"])
         with sign_in_tab:
             show_login_form()

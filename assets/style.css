@@ -317,12 +317,39 @@ a {
   width: 100%;
 }
 
+[data-testid="stForm"] {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+body:has(.hisaab-left) [data-testid="stAppViewContainer"],
+body:has(.hisaab-left) [data-testid="stMainBlockContainer"] {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body:has(.hisaab-left) [data-testid="stMain"] {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+body:has(.hisaab-left) [data-testid="stHeader"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 .hisaab-left {
   position: fixed;
   top: 0;
   left: 0;
   bottom: 0;
   width: 50vw;
+  height: 100vh;
+  margin: 0;
   box-sizing: border-box;
   padding: var(--space-12);
   background-color: var(--accent);
@@ -332,6 +359,11 @@ a {
   justify-content: space-between;
   overflow: hidden;
   z-index: 1;
+}
+
+.hisaab-left-main {
+  display: flex;
+  flex-direction: column;
 }
 
 .hisaab-wordmark {
@@ -378,7 +410,10 @@ a {
 
 .st-key-login_wrap {
   width: 50%;
-  margin-left: 50%;
+  margin-left: auto;
+  margin-right: 0;
+  min-height: 100vh;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -398,26 +433,12 @@ a {
   width: 100%;
   max-width: 440px;
   box-sizing: border-box;
+  margin: auto;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 2px 12px rgba(31, 42, 36, 0.06);
   padding: var(--space-8);
-}
-
-.login-card-title {
-  font-family: "Fraunces", serif;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: var(--space-2);
-}
-
-.login-card-subtitle {
-  color: var(--muted);
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
-  margin-bottom: var(--space-4);
 }
 
 @media (max-width: 900px) {
@@ -427,9 +448,8 @@ a {
 
   .st-key-login_wrap {
     width: 100%;
-    margin-left: 0;
+    margin: 0 auto;
     padding: var(--space-6);
-    box-sizing: border-box;
   }
 
   .login-mobile-wordmark {
@@ -437,6 +457,6 @@ a {
   }
 
   [data-testid="stMainBlockContainer"] {
-    padding: var(--space-6) 0;
+    padding: 0;
   }
 }
