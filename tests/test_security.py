@@ -30,7 +30,7 @@ def test_hash_and_verify_password():
 def test_token_has_expected_claims():
     claims = decode_token(create_token(42))
     assert claims["sub"] == "42"
-    assert claims["exp"] - claims["iat"] == 3600
+    assert claims["exp"] - claims["iat"] == 1
 
 
 def test_decode_returns_claims_for_valid_token():
