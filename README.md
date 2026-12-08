@@ -14,6 +14,19 @@ streamlit run app.py
 The database is created automatically at the path in `DATABASE_PATH`
 (`hisaab.db` by default).
 
+## Demo accounts
+
+Load repeatable demo data into the normal app database:
+
+```bash
+python -m scripts.seed_demo
+```
+
+| Username | Password |
+| --- | --- |
+| `ayesha` | `Demo@2026` |
+| `bilal` | `Demo@2026` |
+
 ## Configuration
 
 Copy `.env.example` to `.env` and set the values:

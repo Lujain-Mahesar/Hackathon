@@ -26,3 +26,11 @@ def get_user_by_id(connection, user_id):
         (user_id,),
     ).fetchone()
     return dict(row) if row else None
+
+
+def update_password_hash(connection, user_id, password_hash):
+    """Replace the stored password hash for one user."""
+    connection.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (password_hash, user_id),
+    )

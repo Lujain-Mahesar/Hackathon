@@ -116,3 +116,12 @@ def count_for_category(connection, user_id, category_id):
         (user_id, category_id),
     ).fetchone()
     return row["total"]
+
+
+def delete_for_user(connection, user_id):
+    """Delete all of one user's transactions and return the number of rows."""
+    cursor = connection.execute(
+        "DELETE FROM transactions WHERE user_id = ?",
+        (user_id,),
+    )
+    return cursor.rowcount

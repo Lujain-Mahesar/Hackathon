@@ -70,3 +70,12 @@ def delete_category(connection, user_id, category_id):
         (category_id, user_id),
     )
     return cursor.rowcount
+
+
+def delete_for_user(connection, user_id):
+    """Delete all of one user's categories and return the number of rows."""
+    cursor = connection.execute(
+        "DELETE FROM categories WHERE user_id = ?",
+        (user_id,),
+    )
+    return cursor.rowcount

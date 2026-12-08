@@ -87,3 +87,12 @@ def spent_by_category(connection, user_id, month):
         (user_id, month),
     ).fetchall()
     return {row["category_id"]: row["spent"] for row in rows}
+
+
+def delete_for_user(connection, user_id):
+    """Delete all of one user's budgets and return the number of rows."""
+    cursor = connection.execute(
+        "DELETE FROM budgets WHERE user_id = ?",
+        (user_id,),
+    )
+    return cursor.rowcount
