@@ -1,14 +1,27 @@
 """Hisaab entry point and navigation."""
 
+import html
+
 import streamlit as st
 
 from core.config import get_db_path
 from repositories.database import init_db
 from services.auth_service import get_current_user
+from ui.theme import load_css
 
 st.set_page_config(page_title="Hisaab", layout="wide")
+load_css()
 
-login_page = st.Page("pages/login.py", title="Sign in")
+HIDE_SIDEBAR_CSS = """
+<style>
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapseButton"] {
+  display: none !important;
+}
+</style>
+"""
+
 dashboard_page = st.Page("pages/dashboard.py", title="Dashboard")
 
 
@@ -29,12 +42,22 @@ init_db(get_db_path())
 user = current_user()
 
 if user is None:
-    st.navigation([login_page]).run()
+    st.markdown(HIDE_SIDEBAR_CSS, unsafe_allow_html=True)
+    st.navigation([st.Page("pages/login.py", title="Sign in")], position="hidden").run()
 else:
     st.session_state["user"] = user
+    nav = st.navigation([dashboard_page], position="hidden")
     with st.sidebar:
-        st.caption(f"Signed in as {user['username']}")
-        if st.button("Sign out"):
-            st.session_state.clear()
-            st.rerun()
-    st.navigation([dashboard_page]).run()
+        st.markdown('<div class="sidebar-wordmark">Hisaab</div>', unsafe_allow_html=True)
+        st.page_link(dashboard_page, label="Dashboard", use_container_width=True)
+        with st.container(key="sidebar_bottom"):
+            safe_name = html.escape(user["username"])
+            st.markdown(
+                f'<div class="sidebar-user">Signed in as <strong>{safe_name}</strong></div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown('<div class="sidebar-signout-gap"></div>', unsafe_allow_html=True)
+            if st.button("Sign out", type="secondary", use_container_width=True):
+                st.session_state.clear()
+                st.rerun()
+    nav.run()
