@@ -1,0 +1,5 @@
+streamlit
+bcrypt
+pyjwt
+python-dotenv
+pytest

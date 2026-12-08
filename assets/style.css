@@ -1,0 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap");
+
+:root {
+  --hisaab-accent: #3f5e4c;
+  --hisaab-dark: #1f2a24;
+  --hisaab-soft: #f6f3ee;
+}
+
+html,
+body,
+[data-testid="stAppViewContainer"] {
+  font-family: "Inter", sans-serif;
+  color: var(--hisaab-dark);
+  background-color: var(--hisaab-soft);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Fraunces", serif;
+  letter-spacing: -0.01em;
+}
+
+[data-testid="stIconMaterial"],
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded", sans-serif !important;
+}
+
+button p,
+button div,
+button span {
+  color: #ffffff;
+}
