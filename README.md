@@ -140,3 +140,9 @@ If `JWT_SECRET` is missing, Hisaab creates a random one in `.local_secret`
 
 ## Team
 Lujain Mahesar, Parwasha Fatah and Shifa Fatima.
+
+## 🎥 Project Demo
+
+Watch the Hisaab application demonstration:
+
+[▶ Watch Hisaab Demo](demo/Hisaab_Demo.mp4)
