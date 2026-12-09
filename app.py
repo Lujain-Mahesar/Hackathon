@@ -1,4 +1,4 @@
-"""Hisaab entry point and navigation."""
+﻿"""Hisaab entry point and navigation."""
 
 import html
 
@@ -9,7 +9,7 @@ from repositories.database import init_db
 from services.auth_service import get_current_user
 from ui.theme import load_css
 
-st.set_page_config(page_title="Hisaab", layout="wide")
+st.set_page_config(page_title="Hisaab", layout="wide", initial_sidebar_state="expanded")
 load_css()
 
 HIDE_SIDEBAR_CSS = """
@@ -67,3 +67,4 @@ else:
                 st.session_state.clear()
                 st.rerun()
     nav.run()
+

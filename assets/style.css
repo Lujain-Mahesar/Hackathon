@@ -803,3 +803,34 @@ body:has(.hisaab-left) [data-testid="stHeader"] {
     padding: 0;
   }
 }
+
+/* Sidebar arrow must stay visible after sign in */
+[data-testid="stHeader"] {
+  background: transparent !important;
+  height: 3rem !important;
+  min-height: 3rem !important;
+  visibility: visible !important;
+}
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapseButton"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+[data-testid="stExpandSidebarButton"] *,
+[data-testid="stSidebarCollapsedControl"] *,
+[data-testid="collapsedControl"] * {
+  color: #1F4D3A !important;
+}
+
+/* Hide toolbar visually but keep the sidebar arrow */
+[data-testid="stToolbar"] {
+  display: flex !important;
+  visibility: hidden !important;
+}
+[data-testid="stToolbar"] [data-testid="stExpandSidebarButton"],
+[data-testid="stToolbar"] [data-testid="stSidebarCollapsedControl"] {
+  visibility: visible !important;
+}
