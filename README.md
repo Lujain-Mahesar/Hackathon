@@ -120,3 +120,20 @@ If `JWT_SECRET` is missing, Hisaab creates a random one in `.local_secret`
 | CSV export | `services/analytics_service.py` (`export_csv`), `pages/dashboard.py` | `tests/test_analytics.py`, `tests/test_integration.py` |
 | User isolation | `repositories/*_repo.py` (every user query filters `user_id`), `services/identity.py` | `tests/test_isolation.py`, `tests/test_security_rules.py` |
 | CI | `.github/workflows/ci.yml` | All tests on every push and pull request |
+
+## Screenshots
+
+### Sign in
+![Sign in](docs/screenshots/login.png)
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Transactions
+![Transactions](docs/screenshots/transactions.png)
+
+### Budgets
+![Budgets](docs/screenshots/budgets.png)
+
+### Categories
+![Categories](docs/screenshots/categories.png)
