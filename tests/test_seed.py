@@ -7,7 +7,7 @@ from repositories import transaction_repo, user_repo
 from repositories.database import get_connection
 from scripts import seed_demo
 from services import budget_service
-from services.auth_service import login
+from services.auth_service import login, register
 
 
 def test_seed_creates_two_users_with_repeatable_financial_data():
@@ -80,3 +80,66 @@ def test_seed_is_safe_to_run_twice():
         second_counts["ayesha"],
         second_counts["bilal"],
     ]
+
+
+def test_seed_if_empty_populates_a_fresh_database():
+    counts = seed_demo.seed_if_empty()
+
+    connection = get_connection(get_db_path())
+    try:
+        ayesha = user_repo.get_user_by_username(connection, "ayesha")
+        bilal = user_repo.get_user_by_username(connection, "bilal")
+    finally:
+        connection.close()
+
+    assert counts is not None
+    assert counts["ayesha"] > 0
+    assert counts["bilal"] > 0
+    assert ayesha is not None
+    assert bilal is not None
+
+
+def test_seed_if_empty_skips_when_users_already_exist():
+    register("existing_user", "password123")
+
+    result = seed_demo.seed_if_empty()
+
+    connection = get_connection(get_db_path())
+    try:
+        existing = user_repo.get_user_by_username(connection, "existing_user")
+        ayesha = user_repo.get_user_by_username(connection, "ayesha")
+        user_count = user_repo.count_users(connection)
+    finally:
+        connection.close()
+
+    assert result is None
+    assert existing is not None
+    assert ayesha is None
+    assert user_count == 1
+
+
+def test_seed_if_empty_does_not_reset_existing_demo_data():
+    seed_demo.seed()
+    connection = get_connection(get_db_path())
+    try:
+        ayesha = user_repo.get_user_by_username(connection, "ayesha")
+        connection.execute(
+            "DELETE FROM transactions WHERE user_id = ?", (ayesha["id"],)
+        )
+        connection.commit()
+        remaining = len(transaction_repo.list_transactions(connection, ayesha["id"]))
+    finally:
+        connection.close()
+
+    result = seed_demo.seed_if_empty()
+
+    connection = get_connection(get_db_path())
+    try:
+        after = len(transaction_repo.list_transactions(connection, ayesha["id"]))
+    finally:
+        connection.close()
+
+    assert result is None
+    assert remaining == 0
+    assert after == 0
+

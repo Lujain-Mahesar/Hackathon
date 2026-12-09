@@ -439,6 +439,19 @@ def seed():
     return counts
 
 
+def seed_if_empty():
+    """Seed demo data only when the users table is empty."""
+    db_path = get_db_path()
+    connection = get_connection(db_path)
+    try:
+        has_users = user_repo.count_users(connection) > 0
+    finally:
+        connection.close()
+    if has_users:
+        return None
+    return seed()
+
+
 def main():
     """Print the demo credentials and transaction counts."""
     counts = seed()

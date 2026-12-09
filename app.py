@@ -6,6 +6,7 @@ import streamlit as st
 
 from core.config import get_db_path
 from repositories.database import init_db
+from scripts import seed_demo
 from services.auth_service import get_current_user
 from ui.theme import load_css
 
@@ -44,6 +45,7 @@ def current_user():
 
 
 init_db(get_db_path())
+seed_demo.seed_if_empty()
 user = current_user()
 
 if user is None:

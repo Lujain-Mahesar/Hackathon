@@ -1,6 +1,12 @@
 """All SQL statements for users."""
 
 
+def count_users(connection):
+    """Return how many users exist."""
+    row = connection.execute("SELECT COUNT(*) FROM users").fetchone()
+    return row[0]
+
+
 def create_user(connection, username, password_hash):
     """Insert a user and return the new id."""
     cursor = connection.execute(
