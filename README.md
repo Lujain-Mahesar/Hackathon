@@ -137,3 +137,6 @@ If `JWT_SECRET` is missing, Hisaab creates a random one in `.local_secret`
 
 ### Categories
 ![Categories](docs/screenshots/categories.png)
+
+## Team
+Lujain Mahesar, Parwasha Fatah and Shifa Fatima.
